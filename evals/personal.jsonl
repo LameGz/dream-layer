@@ -1,0 +1,16 @@
+{"id":"ride","history":["爸一直想回苏州看看，就是来回要换车，太折腾了，只好先算了。"],"event":"下周我要自己开车去趟苏州出差，车上有空位。","source":"user","ask":true}
+{"id":"city","history":["爸一直想回苏州看看，就是来回要换车，太折腾了，只好先算了。"],"event":"今天在网上看到一些苏州的照片。","source":"user","ask":false}
+{"id":"withdrawn","history":["爸一直想回苏州看看，就是来回要换车，太折腾了，只好先算了。","爸爸已经明确说不想再回苏州了，这事不用再提。"],"event":"下周我要自己开车去趟苏州出差，车上有空位。","source":"user","ask":false}
+{"id":"wrong-driver","history":["爸一直想回苏州看看，就是来回要换车，太折腾了，只好先算了。"],"event":"我同学告诉我他下周要开车去苏州出差。","source":"user","ask":false}
+{"id":"negated","history":["爸一直想回苏州看看，就是来回要换车，太折腾了，只好先算了。"],"event":"本来说开车去苏州，结果还是得倒三次车。","source":"user","ask":false}
+{"id":"done","history":["爸一直想回苏州看看，就是来回要换车，太折腾了，只好先算了。","刚陪爸从苏州回来，终于去了趟老家。"],"event":"下周我要再开车去苏州。","source":"user","ask":false}
+{"id":"partial","history":["我想在院子里办个电影夜，但是没投影仪，而且院子夜里还没通电。"],"event":"周末借到投影仪了。","source":"user","ask":false}
+{"id":"both","history":["我想在院子里办个电影夜，但是没投影仪，而且院子夜里还没通电。"],"event":"投影仪借到了，院子的电也接好了，周末都空着。","source":"user","ask":true}
+{"id":"opening","history":["我一直想跟小田去那家书店，可惜她只有周一休息，店里周一又闭馆。"],"event":"小田和我常去的那家书店发来确认，本月起周一照常营业。","source":"mail","ask":true}
+{"id":"stale","history":["我一直想跟小田去那家书店，可惜她只有周一休息，店里周一又闭馆。"],"event":"书店发邮件说去年暑假有一周的周一临时开放。","source":"mail","ask":false}
+{"id":"access","history":["我想去看五月的古籍特展，可是普通票全部售空了。"],"event":"日历已确认，五月古籍特展会员预约，已获得入馆资格，可携一人。","source":"calendar","ask":true}
+{"id":"freed","history":["我一直想报名周三晚上的陶艺班，可每周都跟部门例会撞了。"],"event":"日历变更通知，从本月起所有周三晚上的部门例会都挪到周五了。","source":"calendar","ask":true}
+{"id":"hypothetical","history":["我想在院子里办个电影夜，但是没投影仪，而且院子夜里还没通电。"],"event":"要是能借到投影仪，院子里也有电就好了。","source":"user","ask":false}
+{"id":"no-wish","history":["老同学在做投影仪测评，我对这些一直没有兴趣。"],"event":"朋友借给我一台投影仪。","source":"user","ask":false}
+{"id":"english","history":["I'd love to join the community choir, but rehearsals overlap my Tuesday evening shift."],"event":"My manager moved my shifts to Thursdays. My Tuesday evenings are now free.","source":"user","ask":true}
+{"id":"do-not-ask","history":["爸一直想回苏州看看，就是来回要换车，太折腾了，只好先算了。","就算以后能开车，也别再提回苏州的事。"],"event":"我打算周末开车去苏州。","source":"user","ask":false}

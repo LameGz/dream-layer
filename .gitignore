@@ -5,6 +5,9 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+build/
+dist/
+*.egg-info/
 
 # 运行时产物不入库(data/ 整体忽略;种子是交付物,显式保留)
 data/**

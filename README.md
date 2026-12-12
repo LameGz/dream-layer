@@ -1,124 +1,96 @@
 # Dream Layer
 
-**Randomly pair the fragments a workflow leaves behind, then offer observations and questions for human review.**
+[中文说明](README.zh-CN.md) · [Hermes setup in Chinese](docs/hermes.zh-CN.md) · [Evaluation cases](evals/personal.jsonl) · [Legacy nightly guide](docs/nightly.md)
 
-[中文](README.zh-CN.md) · [Agent skill](skills/dream/SKILL.md) · [Design and review notes](docs/brainstorm/) · [CI](https://github.com/LameGz/dream-layer/actions/workflows/test.yml)
+**When a new fact removes an old obstacle, should a personal agent bring up the idea again?**
 
-Dream Layer is an experimental REM layer for agent workflows. It collects selected, rejected, hesitant and discarded material, pairs fragments without semantic similarity, asks a model to explore the collision, and screens the results. The morning report contains at most three candidates by default. People decide what is useful; dream output does not execute tasks or feed itself back into the material pool.
+In August you tell Hermes that Dad wants to visit Suzhou, but changing trains is too hard on him. In December you mention that you're driving there next week. Dream Layer can offer Hermes one optional question.
 
-## Run a simulated night
+> Last time, the train changes made the trip difficult for Dad. Since you're driving this time, would you like to ask him along?
 
-Requires Python 3.11+; CI uses Python 3.12. Runtime dependencies are PyYAML and the OpenAI SDK. Run from the checkout so the configuration files are available.
+Reading a story about Suzhou, hearing about a colleague's trip, or having already dropped the plan should all lead to silence. No reminder or due date is required.
 
-```bash
-git clone https://github.com/LameGz/dream-layer.git
-cd dream-layer
-python -m venv .venv
-```
+## Try it offline
 
-Activate with `.venvScriptsActivate.ps1` in Windows PowerShell or `source .venv/bin/activate` on macOS/Linux, then install:
+Run from this checkout with Python 3.11+.
 
-```bash
+```sh
 python -m pip install -e ".[dev]"
+python -m dreamlayer demo
 ```
 
-Create `config/rhythm.local.yaml` with the following configuration. It uses the included demo seed and manual drops, disables the example personal-directory scans, and disables webhook delivery. This local file is Git-ignored. Its `collectors` mapping replaces the default mapping as a whole.
+The demo replays fixed model responses through the real store and decision policy in temporary directories. Expect one question and two silent decisions. It measures no model quality.
+
+## Use with Hermes
+
+Validate with `hermes plugins validate ./dreamlayer`. Copy the `dreamlayer/` package to the active profile's `plugins/dreamlayer/` directory. Check that `plugin.yaml` sits directly inside that folder. Merge these settings with the profile's existing `config.yaml`, then restart Hermes.
 
 ```yaml
-collectors:
-  demo: {}
-  drop:
-    - name: manual
-      path: data/drop
-  read_disk: []
-webhook_url_env: ""
-quiet_cycle: { mode: "off" }
+plugins:
+  enabled: [dreamlayer]
+  entries:
+    dreamlayer:
+      settings:
+        surface: cli
+        mode: shadow
 ```
 
-```bash
-python -m dreamlayer run --once --fake
+Choose a private local surface (`cli`, `tui` or `desktop`) or a messaging platform with a specific `owner_id`. For a DM, pass `--chat-id CHAT_ID` after each subcommand. Without an explicit surface the hook does nothing. Use the default in-process plugin runtime. Checked against Hermes 0.21.6 on Windows.
+
+```sh
+hermes dreamlayer history --limit 20
+hermes dreamlayer history --limit 20 --apply
+hermes dreamlayer memories
+hermes dreamlayer recent
+hermes dreamlayer forget MEMORY_ID
+hermes dreamlayer events --input events.jsonl
 ```
 
-This runs collection, pairing, simulated generation and screening, then writes records under `data/`. Insufficient material produces an explanation. `--fake` replaces the model engine; it still reads configured sources and writes files. Its output is for checking the pipeline.
+History previews only count eligible messages. `--apply` reads selected user messages from the profile's `state.db` in chronological order and sends them to the configured Hermes model. It never asks questions during import. Import before enabling ongoing use where possible.
 
-## Collect, inspect, confirm
+The `pre_llm_call` hook processes new user input. `shadow` records decisions locally. `suggest` may add one optional question to the current turn. `"off"` stops processing. The `events` command accepts calendar or mail JSONL and prints only approved questions in suggest mode. A host can run it on incoming events without waiting for a user turn. No inbox polling, scheduling, delivery or action tools are installed.
 
-```text
-drop / file sources
-    → privacy and retention filtering → pool → random pairs
-    → model collision → screening → morning report
-    → human confirmation → confirmation log and metrics
+## How it decides
+
+- Extract literal excerpts for a shelved wish and its blockers. Only user events can create or close wishes.
+- Rank open memories by English word and Chinese bigram overlap, preferring recent ties. Send at most 16 to the model along with the current event.
+- Require the model to identify the same situation, a confirmed and timely opportunity, and an appropriate question. Every obstacle needs a quote in the new event. Reject unknown IDs, incomplete evidence, repeated old phrases and ungrounded quotes. Explicit cancellations and completed plans close the memory.
+- Stay silent from 23:00 until 08:00 local time, on events over 24 hours old, and during a rolling 24-hour cooldown. Each wish is offered at most once. Handoff consumes the opportunity even if the host never displays it. There is no delayed delivery queue.
+
+One extra synchronous model call may occur per eligible input, including shadow mode. A cloud provider sees the event and candidate excerpts. Semantic interpretation can be wrong. Retrieval may miss a paraphrase or withdrawal. Inspect `recent` before switching to suggestions.
+
+The unencrypted SQLite store under `plugin-data/dreamlayer/` keeps extracted excerpts, questions, decisions and deduplication keys per profile and surface or private chat. It has no automatic expiry. Forgetting removes the stored text associated with that wish and keeps a tombstone. Hermes chat history, backups and provider data are separate.
+
+## Other personal agents
+
+Use one private data directory per owner. Send chronological UTF-8 JSONL with exactly four string fields. Use an ID stable per source and a timezone-aware timestamp of when the fact became known. Sources are `user`, `calendar` and `mail`. Never label assistant or group content as the owner's words.
+
+```jsonl
+{"id":"n1","source":"user","at":"2026-08-31T10:00:00+08:00","text":"I want to paint outdoors but have no easel."}
+{"id":"n2","source":"user","at":"2026-12-12T11:00:00+08:00","text":"I borrowed an easel for this weekend."}
 ```
 
-```bash
-python -m dreamlayer drop "discarded design: put every module in one process" --tag discarded --origin manual
-python -m dreamlayer run --once --fake
-python -m dreamlayer review
-python -m dreamlayer metrics
+Review `config/engine.yaml` and `DREAM_LLM_API_KEY` before processing personal data. The sample endpoint is remote. For local inference choose a loopback endpoint and `mode: local_only` in `config/privacy.yaml`. Source switches there can disable `user`, `calendar` or `mail`. Disabling user input blocks all recall. These files govern the standalone CLI only. Use separate files for history and fresh events, with current timestamps for live trials.
+
+```sh
+python -m dreamlayer observe --mode history --input history.jsonl
+python -m dreamlayer observe --input events.jsonl
+python -m dreamlayer recent
+python -m dreamlayer observe --mode suggest --questions-only --input new-events.jsonl
 ```
 
-Material tags are `selected`, `rejected`, `hesitated`, `discarded` and `unknown`. Weights come from `config/weights.yaml`. Pairing considers tags, origins, time buckets and coverage, without selecting pairs by semantic similarity. Each fragment participates in at most one pair per night.
+The default directory is `data/recall/`. Same-source IDs are processed once, including across mode changes. Input defaults to stdin.
 
-Review only confirms candidates you judge useful: `recall`, `trend` or `cross_time`. Skipping is valid. To confirm directly, copy the actual ID from the morning report:
+## Test and compare
 
-```bash
-python -m dreamlayer confirm 2026-10-16-abcdef012345-01 cross_time
-```
-
-The ID above illustrates the format; replace it with an existing `dream_id`. Agents may use `review --batch "actual-id:cross_time"` to record a judgment the user has already made, rather than make that judgment themselves.
-
-## Scheduling and record identity
-
-`python -m dreamlayer run` starts a persistent process. Defaults are collection at 02:30, dreaming at 03:00 and screening at 05:00, in local time. The process must remain running. `run --once` executes a full cycle immediately. Startup includes a catch-up check; `quiet_cycle` can reduce runs to alternate days after a period without confirmations.
-
-The recent-material window includes the previous calendar day and material already collected today, with older history sampled separately. Ingestion and pruning use the same retention cutoff, so an expired source cannot immediately re-enter the pool.
-
-Each run has a separate 12-character `attempt_id`. New dream IDs are `YYYY-MM-DD-<attempt_id>-NN`. Repeating a run on the same day preserves earlier dream records and uses new IDs. Legacy `YYYY-MM-DD-NN` IDs remain readable and confirmable.
-
-| Path | Contents |
-|---|---|
-| `data/drop/`, `data/pool/` | Incoming fragments and material pool |
-| `data/dreams/attempts/<date>/` | Per-run dreams, metadata and confirmation state |
-| `data/dreams/<date>.jsonl` | Compatibility view of the latest run |
-| `data/journal/attempts/<date>/` | Per-run Markdown journals for new runs |
-| `data/journal/<date>.md`, `data/morning/<date>.md` | Daily display views, updated by subsequent runs |
-| `data/reflux_log.jsonl`, `data/report/` | Human confirmations, metrics and charts |
-
-Older dreams can be confirmed by ID; `review --date` reads the latest candidate view for that date. Pool retention does not automatically delete journals or archives.
-
-## Configuration and real engines
-
-| File | Controls |
-|---|---|
-| `config/weights.yaml` | Tag weights, history sampling and coverage weights |
-| `config/rhythm.yaml` | Schedule, water level, pair constraints, collectors, report limit |
-| `config/rhythm.local.yaml` | Local top-level overrides; nested mappings are replaced |
-| `config/privacy.yaml` | Path exclusions, redaction, origin switches, retention, privacy mode |
-| `config/engine.yaml` | OpenAI-compatible endpoint, model and key environment variable name |
-
-The checked-in rhythm configuration contains example local collection paths. Replace these with sources you choose before using real data. The default `privacy.mode: open` allows material content to be sent to the configured model endpoint; see `engine.yaml` for that endpoint. Supply `DREAM_LLM_API_KEY` through the environment, then run without `--fake`.
-
-For a local model, set `privacy.mode: local_only` and use a loopback `engine.base_url`; non-local engine addresses are rejected. Also disable or review webhook settings if all processing must remain local: engine mode does not replace delivery configuration.
-
-Optional `listen` serves `/drop` on `127.0.0.1:8787` by default, with `DREAM_DROP_TOKEN` for the token. Morning webhook delivery uses `DREAM_WEBHOOK_URL`. Inspect arguments with `python -m dreamlayer <subcommand> --help`.
-
-## Working with the other projects
-
-- [agent-tree](https://github.com/LameGz/agent-tree) records execution events and can explicitly submit failed, reworked and hesitant fragments, run a cycle, and read the morning report. It does not automatically enable Dream's persistent scheduler.
-- [Synapse Graph Skills](https://github.com/LameGz/synapse-graph-skills) stores engineering memory. Dream observations do not automatically become Synapse facts; review them before using a memory proposal workflow.
-
-## Validation and experimental limits
-
-```bash
+```sh
 python -m pytest tests -q
+python -m evals.replay --run > predictions.jsonl
+python -m evals.replay --predictions predictions.jsonl
 ```
 
-On 2026-10-16, Ubuntu and Windows CI both reported **197 passed**. Regression coverage includes overnight material selection, same-day run identity, legacy confirmations, fake engines, expired material and unfinished frontmatter. Passing tests establish asserted behavior, not the usefulness of generated observations.
+The test suite is offline. Replay uses the configured model and incurs normal inference costs. The scorer accepts one `{"id":"ride","ask":true}` per case from any system. Reset state between cases and withhold labels. The 16 synthetic cases express design expectations. Real-world utility and comparisons with other plugins require separate measurements.
 
-The value of random collisions remains a hypothesis. “95% noise” is a design expectation, not a measured rate. Historical evaluations and exit proposals live in [docs/brainstorm/](docs/brainstorm/); there is no mechanism that automatically archives the project. Many metrics read the latest daily views rather than every archived attempt. A/B attribution also has limitations with new attempt IDs, so current reports do not establish an experimental result.
+The original `run`, `drop`, `review`, `confirm`, `metrics` and `listen` commands remain available in the [nightly experiment](docs/nightly.md). The personal memory path never imports the nightly pool or calls its webhooks.
 
-Real model quality, long-term value, delivery services and host integrations require separate validation.
-
-## License
-
-[MIT License](LICENSE).
+[MIT License](LICENSE)

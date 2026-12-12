@@ -1,4 +1,7 @@
-"""CLI(C-9)。
+"""Event-driven recall and the legacy nightly experiment.
+
+    python -m dreamlayer demo
+    python -m dreamlayer observe --input events.jsonl
 
     python -m dreamlayer run                       # 常驻,真实节律,真实引擎
     python -m dreamlayer run --once                # 即时完整一夜(collect+dream+wake),真实引擎
@@ -17,6 +20,7 @@ import sys
 from pathlib import Path
 
 from .config import load_config
+from .recall_cli import register_commands
 from .reflux import REFLUX_VERDICTS
 from .scheduler import build_collectors, build_engine, run_daemon, run_once
 
@@ -131,11 +135,12 @@ def _cmd_listen(args) -> int:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(
         prog="dreamlayer",
-        description="Dream Layer — agent 工作流的 REM 层(节律触发、强制随机配对、无目标自由联想)",
+        description="Dream Layer · 新情况让旧愿望重新可行时，给个人助手一个提问的机会",
     )
     sub = ap.add_subparsers(dest="command", required=True)
+    register_commands(sub)
 
-    runp = sub.add_parser("run", help="常驻节律;--once 即时完整一夜")
+    runp = sub.add_parser("run", help="旧版夜间随机配对实验，--once 即时完整一夜")
     runp.add_argument("--once", action="store_true", help="即时完整一夜(collect+dream+wake)后退出")
     runp.add_argument("--fake", action="store_true", help="FakeEngine:零网络零花费(开发/CI 用)")
     runp.add_argument("--config-dir", default="config", help="四份 yaml 所在目录(默认 ./config)")

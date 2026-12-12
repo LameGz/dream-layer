@@ -1,0 +1,5 @@
+name: dreamlayer
+version: 0.2.0
+description: "Recall a shelved intention when a new fact removes the obstacle. Requires a configured private surface."
+provides_hooks:
+  - pre_llm_call
