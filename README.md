@@ -1,29 +1,38 @@
-# Dream Layer
+# ![Dream Layer](docs/assets/suzhou.jpg)
 
-[中文说明](README.zh-CN.md) · [Hermes setup in Chinese](docs/hermes.zh-CN.md) · [Evaluation cases](evals/personal.jsonl) · [Legacy nightly guide](docs/nightly.md)
+<p align="center">
+  <b>English</b> · <a href="README.zh-CN.md">简体中文</a> · <a href="#try-the-demo">Demo</a> · <a href="#connect-hermes">Hermes</a> · <a href="#other-personal-agents">JSONL</a>
+</p>
 
-**When a new fact removes an old obstacle, should a personal agent bring up the idea again?**
+**Dream Layer helps [Hermes Agent](https://github.com/NousResearch/hermes-agent) notice when a plan you put aside becomes possible again.**
 
-In August you tell Hermes that Dad wants to visit Suzhou, but changing trains is too hard on him. In December you mention that you're driving there next week. Dream Layer can offer Hermes one optional question.
+In August, you mention that Dad would love to visit Suzhou again, but changing trains is too hard on him. You don't set a reminder. What date would you pick?
 
-> Last time, the train changes made the trip difficult for Dad. Since you're driving this time, would you like to ask him along?
+103 days later, you tell Hermes you're driving to Suzhou next week for work. Now there's a question worth asking.
 
-Reading a story about Suzhou, hearing about a colleague's trip, or having already dropped the plan should all lead to silence. No reminder or due date is required.
+> You mentioned the train changes were hard on Dad. Since you're driving this time, would you like to ask him along?
 
-## Try it offline
+The useful detail is that **Dad can skip the transfers**. A travel story about Suzhou doesn't make the journey any easier. And if Dad has since decided against the trip, even a free seat in the car is no reason to ask.
 
-Run from this checkout with Python 3.11+.
+## Try the demo
+
+[Download and unzip the source](https://github.com/LameGz/dream-layer/archive/refs/heads/main.zip) or clone this repository. From the project root, run these commands in a Python 3.11+ virtual environment.
 
 ```sh
-python -m pip install -e ".[dev]"
+python -m pip install -e .
 python -m dreamlayer demo
 ```
 
-The demo replays fixed model responses through the real store and decision policy in temporary directories. Expect one question and two silent decisions. It measures no model quality.
+![Three possible outcomes. Driving removes the need to change trains, so the result is ask. Reading about Suzhou or learning Dad has changed his mind both lead to silent.](docs/assets/decisions.svg)
 
-## Use with Hermes
+The demo prints three JSON lines. The first (`ask`) includes the question, the original obstacle and the new evidence. The next two (`silent`) explain why Dream Layer stays quiet. It replays fixed model responses in temporary databases. Once installed, it runs offline without credentials or personal chat history.
 
-Validate with `hermes plugins validate ./dreamlayer`. Copy the `dreamlayer/` package to the active profile's `plugins/dreamlayer/` directory. Check that `plugin.yaml` sits directly inside that folder. Merge these settings with the profile's existing `config.yaml`, then restart Hermes.
+## Connect Hermes
+
+Start with one private chat. **The default `shadow` mode records decisions without suggesting questions. It still calls the Hermes model.** A cloud provider sees the current message and selected memory excerpts, and normal inference costs apply.
+
+1. Run `hermes plugins validate ./dreamlayer` from the repository root. Copy the `dreamlayer/` folder into the active Hermes profile's `plugins/` directory. Check that `plugins/dreamlayer/plugin.yaml` exists.
+2. Merge the following settings into that profile's `config.yaml`, keeping your other plugins enabled. Restart Hermes.
 
 ```yaml
 plugins:
@@ -35,42 +44,52 @@ plugins:
         mode: shadow
 ```
 
-Choose a private local surface (`cli`, `tui` or `desktop`) or a messaging platform with a specific `owner_id`. For a DM, pass `--chat-id CHAT_ID` after each subcommand. Without an explicit surface the hook does nothing. Use the default in-process plugin runtime. Checked against Hermes 0.21.6 on Windows.
+3. After a few conversations, run `hermes dreamlayer recent` to inspect the last ten decisions. Switch to `mode: suggest` when you want Hermes to consider asking a question in its current reply. Set `mode: "off"` to pause processing.
+
+New conversations are enough to get started. You can also bind `desktop`, `tui` or a private messaging account. Without a configured surface, the hook skips incoming messages. The plugin was tested with Hermes 0.21.6 on Windows in the default in-process runtime.
+
+<details>
+<summary><b>Bind a private chat, import history or forget a memory</b></summary>
+
+For a DM, set `surface` to the messaging platform, such as `telegram`, and add `owner_id: "123456"` alongside it, using your own account ID. Append `--chat-id CHAT_ID` to each management subcommand. The hook skips groups, threads and DMs from other accounts.
+
+Run `hermes dreamlayer history --limit 20` to count eligible messages without a model call. Adding `--apply` sends the selected user messages to the configured model in chronological order. History import never suggests a question.
 
 ```sh
-hermes dreamlayer history --limit 20
 hermes dreamlayer history --limit 20 --apply
 hermes dreamlayer memories
 hermes dreamlayer recent
 hermes dreamlayer forget MEMORY_ID
-hermes dreamlayer events --input events.jsonl
 ```
 
-History previews only count eligible messages. `--apply` reads selected user messages from the profile's `state.db` in chronological order and sends them to the configured Hermes model. It never asks questions during import. Import before enabling ongoing use where possible.
+Replace `MEMORY_ID` with an `id` from `memories`. Each profile and surface or private chat has a separate unencrypted SQLite store under `plugin-data/dreamlayer/`. Records have no automatic expiry. Forgetting removes the stored wish and related question text, retaining identifiers to prevent replay. Hermes history and provider records are separate.
 
-The `pre_llm_call` hook processes new user input. `shadow` records decisions locally. `suggest` may add one optional question to the current turn. `"off"` stops processing. The `events` command accepts calendar or mail JSONL and prints only approved questions in suggest mode. A host can run it on incoming events without waiting for a user turn. No inbox polling, scheduling, delivery or action tools are installed.
+</details>
 
-## How it decides
+## When is it worth asking?
 
-- Extract literal excerpts for a shelved wish and its blockers. Only user events can create or close wishes.
-- Rank open memories by English word and Chinese bigram overlap, preferring recent ties. Send at most 16 to the model along with the current event.
-- Require the model to identify the same situation, a confirmed and timely opportunity, and an appropriate question. Every obstacle needs a quote in the new event. Reject unknown IDs, incomplete evidence, repeated old phrases and ungrounded quotes. Explicit cancellations and completed plans close the memory.
-- Stay silent from 23:00 until 08:00 local time, on events over 24 hours old, and during a rolling 24-hour cooldown. Each wish is offered at most once. Handoff consumes the opportunity even if the host never displays it. There is no delayed delivery queue.
+- **What got in the way?** The model extracts a wish and its obstacles from the user's own words. Only the user can establish or close a wish. A cancellation, a completed plan or a request to drop the subject can close it.
+- **What changed?** Dream Layer shortlists up to 16 open memories by English word and Chinese bigram overlap. The model checks that the situation matches. The code requires a quote from the new event for every obstacle. If movie night needs a projector and power in the garden, borrowing the projector alone won't do.
+- **Is this a good time?** Quiet hours run from 23:00 to 08:00 local time. Events older than 24 hours and questions within a rolling 24-hour cooldown stay silent. Nothing queues up for morning. A wish gets one handoff, even if Hermes chooses to skip the question.
 
-One extra synchronous model call may occur per eligible input, including shadow mode. A cloud provider sees the event and candidate excerpts. Semantic interpretation can be wrong. Retrieval may miss a paraphrase or withdrawal. Inspect `recent` before switching to suggestions.
-
-The unencrypted SQLite store under `plugin-data/dreamlayer/` keeps extracted excerpts, questions, decisions and deduplication keys per profile and surface or private chat. It has no automatic expiry. Forgetting removes the stored text associated with that wish and keeps a tombstone. Hermes chat history, backups and provider data are separate.
+The code checks whether a quote exists. The model judges what it means. A paraphrase can hide either the original wish or a later withdrawal. See the [decision rules](dreamlayer/recall_policy.py) and [memory store](dreamlayer/recall.py).
 
 ## Other personal agents
 
-Use one private data directory per owner. Send chronological UTF-8 JSONL with exactly four string fields. Use an ID stable per source and a timezone-aware timestamp of when the fact became known. Sources are `user`, `calendar` and `mail`. Never label assistant or group content as the owner's words.
+An existing calendar or mail connector can run `hermes dreamlayer events --input events.jsonl` when a new fact arrives. In `suggest` mode, only qualifying questions go to standard output. This works between conversations. The host supplies events and handles delivery. Dream Layer has no inbox polling, notification service or action tools.
 
-```jsonl
-{"id":"n1","source":"user","at":"2026-08-31T10:00:00+08:00","text":"I want to paint outdoors but have no easel."}
-{"id":"n2","source":"user","at":"2026-12-12T11:00:00+08:00","text":"I borrowed an easel for this weekend."}
+<details>
+<summary><b>Connect a custom agent with JSONL</b></summary>
+
+Send one UTF-8 JSON object per line in chronological order. Use a timezone-aware `at` for when you learned the fact. Substitute the current time for live trials. Each source ID is processed once, even across mode changes.
+
+```json
+{"id":"trip-83","source":"calendar","at":"2026-12-12T11:00:00+08:00","text":"Confirmed. I'm driving to Suzhou next week and have a spare seat."}
 ```
 
-Review `config/engine.yaml` and `DREAM_LLM_API_KEY` before processing personal data. The sample endpoint is remote. For local inference choose a loopback endpoint and `mode: local_only` in `config/privacy.yaml`. Source switches there can disable `user`, `calendar` or `mail`. Disabling user input blocks all recall. These files govern the standalone CLI only. Use separate files for history and fresh events, with current timestamps for live trials.
+Hermes `events` accepts `calendar` and `mail`. The standalone CLI also accepts `user` for the owner's own words. Use a separate `--data-dir` per person. The default is `data/recall/`.
+
+The standalone CLI reads [engine.yaml](config/engine.yaml) and [privacy.yaml](config/privacy.yaml) independently of Hermes. The sample endpoint is remote. Review it before setting `DREAM_LLM_API_KEY`. For local inference, use a loopback endpoint and `mode: local_only`. The `origin_switches` mapping can disable individual sources. Disabling `user` also stops recall of existing wishes.
 
 ```sh
 python -m dreamlayer observe --mode history --input history.jsonl
@@ -79,18 +98,14 @@ python -m dreamlayer recent
 python -m dreamlayer observe --mode suggest --questions-only --input new-events.jsonl
 ```
 
-The default directory is `data/recall/`. Same-source IDs are processed once, including across mode changes. Input defaults to stdin.
+</details>
 
-## Test and compare
+## Test the decisions
 
-```sh
-python -m pytest tests -q
-python -m evals.replay --run > predictions.jsonl
-python -m evals.replay --predictions predictions.jsonl
-```
+Install test dependencies with `python -m pip install -e ".[dev]"`, then run `python -m pytest tests -q`. The test suite runs offline.
 
-The test suite is offline. Replay uses the configured model and incurs normal inference costs. The scorer accepts one `{"id":"ride","ask":true}` per case from any system. Reset state between cases and withhold labels. The 16 synthetic cases express design expectations. Real-world utility and comparisons with other plugins require separate measurements.
+The [16 synthetic cases](evals/personal.jsonl) cover changed plans, other people's trips, negation and partially resolved obstacles. Run `python -m evals.replay --run > predictions.jsonl` to test your configured model at normal inference cost. Score the results offline with `python -m evals.replay --predictions predictions.jsonl`. Inspect false alarms and missed opportunities separately. The labels describe intended behavior. Real-world usefulness needs separate testing.
 
-The original `run`, `drop`, `review`, `confirm`, `metrics` and `listen` commands remain available in the [nightly experiment](docs/nightly.md). The personal memory path never imports the nightly pool or calls its webhooks.
+The [original nightly experiment](docs/nightly.md) still supports random pairing, morning reports and manual review. Personal recall never reads its material pool or triggers its webhooks.
 
-[MIT License](LICENSE)
+[MIT License](LICENSE) · [Test workflow](https://github.com/LameGz/dream-layer/actions/workflows/test.yml)

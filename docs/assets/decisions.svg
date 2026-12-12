@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1128" height="396" viewBox="0 0 1128 396" role="img" aria-labelledby="title desc" lang="en">
+  <title id="title">One wish, three outcomes</title>
+  <desc id="desc">You’re driving — Dad can skip the transfers. (ask) · A Suzhou travel story — The trip is still difficult. (silent) · Dad says he’ll pass — Respect his decision. (silent)</desc>
+  <style>
+    .compact { display: none; }
+    @media (max-width: 630px) {
+      .compact { display: inline; }
+      .label, .caption, .dash { display: none; }
+      .status { font-size: 37px; }
+    }
+  </style>
+  <defs>
+    <clipPath id="disc"><circle cx="100" cy="100" r="98"/></clipPath>
+    <path id="glint" d="M0 -9 Q1 -1 8 0 Q1 1 0 9 Q-1 1 -8 0 Q-1 -1 0 -9" fill="#f1b25e"/>
+    <g id="night">
+      <path fill="#112e3d" d="M0 0h200v200H0z"/>
+      <path fill="#31565d" d="M0 92Q32 84 58 65T99 59T144 57T200 44V180H0Z"/>
+      <path fill="#20454f" d="M0 81Q22 57 56 76T115 76Q158 51 200 78V155H0Z"/>
+      <path fill="#437476" d="M0 116H200V200H0Z"/>
+      <path stroke="#7aa198" stroke-width="2" d="M0 137h45m-14 8h38m85-6h42m-66 15h62m-87 25h44M5 168h45"/>
+      <g fill="#f3dfb2"><circle cx="85" cy="20" r="1.3"/><circle cx="110" cy="42" r="1.4"/><circle cx="41" cy="49" r="1.5"/></g>
+      <use xlink:href="#glint" x="66" y="38"/>
+      <path d="M143 22a16 16 0 1 1 -14 26a16 16 0 0 0 14-26" fill="#ffe8b9"/>
+    </g>
+    <g id="houses">
+      <path fill="#d6d4b8" d="M0 91h34V79H50v16h14v25H0zm149 10h18V82h33v37h-51z"/>
+      <path fill="#0e2b39" d="M-6 89Q12 86 21 79l15 13H-6zm31-9 18-13 17 14zM42 97l13-11 16 12zm98 5 19-11 12 11zm17-18q18-8 26-17 10 11 26 16z"/>
+      <path stroke="#1b3741" stroke-width="5" d="M15 100v15m12-15v15m11-25v11m143-8v15m11-16v15"/>
+    </g>
+    <g id="bridge">
+      <path d="M-10 131Q100 83 210 131v18Q101 200 -10 149Z" fill="#193b45"/>
+      <path d="M-10 116Q100 77 210 116v24H-10Z" fill="#ac986d"/>
+      <path d="M0 119Q102 85 200 119M0 112Q100 71 200 112M14 104l2 12m18-19 1 13m16-17 1 12m17-16 1 13m17-15 1 12m17-12v12m17-11v13m17-10v13m17-9v12m17-7v12m17-7v12" fill="none" stroke="#efce8e" stroke-width="3"/>
+      <circle cx="100" cy="146" r="35" fill="#416e71" stroke="#142f37" stroke-width="7"/>
+      <path fill="none" stroke="#ecba77" stroke-width="3" d="M61 141a40 40 0 0 1 78 0m-131 3h51m93-2h54m-104-7h23m-44 14h22m-9 4h24m-18 6h22m-45 24h57"/>
+      <path stroke="#244751" stroke-width="2.5" d="M26 148h34m3-5h47m3 5h56m-76 18h82m-118-9h37m-15 19h31m20-47h67M4 134h61"/>
+    </g>
+  </defs>
+  <path fill="#f6efdf" d="M0 0h1128v396H0z"/>
+  <g fill="none" stroke="#cb9c58" stroke-width="2">
+    <path d="M-4 160C52 153 57 126 104 126M259 135C334 93 384 187 452 133S398 123 442 130L486 140M635 116C693 142 699 185 764 146S814 117 862 128M1024 127Q1089 146 1150 103"/>
+    <g opacity=".65">
+      <circle cx="188" cy="132" r="104"/><circle cx="564" cy="132" r="104"/><circle cx="940" cy="132" r="104"/>
+    </g>
+  </g>
+  <g fill="#cb853c"><circle cx="28" cy="151" r="4.5"/><circle cx="734" cy="161" r="4.5"/><circle cx="1094" cy="129" r="4.5"/></g>
+  <g transform="translate(88,32)" clip-path="url(#disc)">
+    <use xlink:href="#night"/>
+    <use xlink:href="#houses"/>
+    <use xlink:href="#bridge"/>
+    <path d="M-3 110Q28 86 62 77" stroke="#ffb94c" stroke-width="3" fill="none"/>
+    <path d="M143 78L210 56v51z" fill="#ffda8a" opacity=".48"/>
+    <g transform="rotate(-3 100 80)" stroke-linejoin="round">
+      <path d="M59 82v-9l9-5 7-12q2-4 9-4h25q5 0 9 6l8 10 17 4 3 12H60Z" fill="#e57935" stroke="#ffba6d" stroke-width="2"/>
+      <path d="M79 57h14v11H73zm18 0h13l10 11H97z" fill="#183040"/>
+      <path d="M61 80h82" stroke="#b54320" stroke-width="2"/>
+      <path d="M146 75h-7" stroke="#fff0b8" stroke-width="5"/>
+      <g fill="#fff0c4" stroke="#112431" stroke-width="6">
+        <circle cx="77" cy="85" r="6.5"/><circle cx="129" cy="85" r="6.5"/>
+      </g>
+    </g>
+  </g>
+  <g transform="translate(464,32)" clip-path="url(#disc)">
+    <use xlink:href="#night"/>
+    <path fill="#122e3c" d="M-5 120q87-51 217-40v140H-5Z"/>
+    <g transform="translate(70 44) rotate(15)">
+      <path fill="#de7338" d="M0 0h115v131H0z"/>
+      <path fill="none" stroke="#fbc082" stroke-width="3" d="M8 8h99v115H8Z"/>
+    </g>
+    <g transform="translate(15 70) rotate(-12)">
+      <path fill="#f8eacc" d="M0 0h140v111H0z"/>
+      <path fill="#518384" d="M9 9h122v75H9z"/>
+      <path fill="#ffe2a2" d="M100 17a13 13 0 1 0 .1 0"/>
+      <path fill="#34626a" d="M9 41q35-26 72-6t50-4v27H9Z"/>
+      <path fill="#f5d8aa" d="M9 58h122v9H9zm41-29h16v30H50zM19 47h15v15H19z"/>
+      <path fill="#183544" d="M39 51l19-12 20 12zM43 39l15-12 16 12zM46 27l12-12 13 12zM11 48l15-11 17 11zm64 10 18-13 22 13z"/>
+      <path fill="#183544" d="M9 61h122v9H9z"/>
+      <path fill="none" stroke="#ffe6b4" stroke-width="2" d="M82 74h27M26 78h28m-9-4h22"/>
+      <path fill="none" stroke="#baa47d" stroke-width="2" d="M12 94h57m-57 6h37"/>
+      <path fill="#bd5724" d="M110 88h19v16h-19z"/>
+      <circle fill="none" stroke="#b47043" stroke-width="1.6" cx="108" cy="92" r="11"/>
+    </g>
+    <use xlink:href="#glint" x="161" y="47"/>
+  </g>
+  <g transform="translate(840,32)" clip-path="url(#disc)">
+    <use xlink:href="#night"/>
+    <use xlink:href="#houses"/>
+    <path d="M6 123h188M52 0v123m108-127v127M0 60h52m108 0h60" fill="none" stroke="#0a202f" stroke-width="9"/>
+    <path d="M0 124H200V200H0Z" fill="#163445"/>
+    <path stroke="#ba9561" stroke-width="2" d="M6 129h191m-185 30h150m-124 8h135" opacity=".7"/>
+    <ellipse fill="#0a2231" cx="94" cy="151" rx="71" ry="8"/>
+    <path d="M67 112Q34 82 31 113T66 139" stroke="#d76b35" stroke-width="9" fill="none"/>
+    <path d="M58 147Q30 119 67 100h47q10 2 15 11l24-12 6 4-28 29q0 7-12 15Z" fill="#df7536"/>
+    <path d="M55 142q31 6 73-8l-9 13H58Z" fill="#a54527"/>
+    <path fill="#faac5c" d="M59 100q28-17 61 0Z"/>
+    <rect x="82" y="86" width="14" height="8" rx="4" fill="#cf592d"/>
+    <path fill="#f9dfab" d="M119 133h52l-7 21h-37Z"/>
+    <ellipse cx="145" cy="133" rx="26" ry="5" fill="#fff1cc"/>
+    <ellipse cx="145" cy="134" rx="21" ry="3" fill="#885235"/>
+    <path d="M145 124q-10-8-3-15t-1-14M91 77q-12-11 0-21t-3-23" stroke="#eee3c6" stroke-width="3" opacity=".84" fill="none" stroke-linecap="round"/>
+  </g>
+  <g text-anchor="middle" fill="#102f3d">
+    <g transform="translate(188 0)">
+      <text class="label" y="279" font-size="29" font-weight="bold" font-family="Georgia,'Times New Roman',serif">You’re driving</text>
+      <text class="compact" y="304" font-size="43" font-weight="bold" font-family="Arial,'PingFang SC','Microsoft YaHei',sans-serif">Driving</text>
+      <text class="caption" y="316" font-size="23" fill="#365260" font-family="Arial,'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">Dad can skip the transfers.</text>
+      <path class="dash" d="M-64 356h14m100 0h14" stroke="#bc6336" stroke-width="2"/>
+      <text class="status" y="364" font-size="24" font-weight="bold" fill="#a84318" font-family="Consolas,'Liberation Mono',monospace">ask</text>
+    </g>
+    <g transform="translate(564 0)">
+      <text class="label" y="279" font-size="29" font-weight="bold" font-family="Georgia,'Times New Roman',serif">A Suzhou travel story</text>
+      <text class="compact" y="304" font-size="43" font-weight="bold" font-family="Arial,'PingFang SC','Microsoft YaHei',sans-serif">Reading</text>
+      <text class="caption" y="316" font-size="23" fill="#365260" font-family="Arial,'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">The trip is still difficult.</text>
+      <path class="dash" d="M-64 356h14m100 0h14" stroke="#7d9692" stroke-width="2"/>
+      <text class="status" y="364" font-size="24" font-weight="bold" fill="#335e60" font-family="Consolas,'Liberation Mono',monospace">silent</text>
+    </g>
+    <g transform="translate(940 0)">
+      <text class="label" y="279" font-size="29" font-weight="bold" font-family="Georgia,'Times New Roman',serif">Dad says he’ll pass</text>
+      <text class="compact" y="304" font-size="43" font-weight="bold" font-family="Arial,'PingFang SC','Microsoft YaHei',sans-serif">Dad says no</text>
+      <text class="caption" y="316" font-size="23" fill="#365260" font-family="Arial,'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">Respect his decision.</text>
+      <path class="dash" d="M-64 356h14m100 0h14" stroke="#7d9692" stroke-width="2"/>
+      <text class="status" y="364" font-size="24" font-weight="bold" fill="#335e60" font-family="Consolas,'Liberation Mono',monospace">silent</text>
+    </g>
+  </g>
+</svg>
